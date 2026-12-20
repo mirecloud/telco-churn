@@ -1,0 +1,5 @@
+data/raw/*
+!data/raw/SOURCE.md
+.venv/
+__pycache__/
+*.joblib
