@@ -6,6 +6,6 @@ def metriques_top_k(y_true, selection):
 
     return {
         "VP": int(vp),
-        "precision@k":float(vp / k) if k > 0 else 0.0,
+        "precision@k": float(vp / k) if k > 0 else 0.0,
         "recall@k": float(vp / total_positifs) if total_positifs > 0 else 0.0,
     }

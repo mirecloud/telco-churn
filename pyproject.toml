@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "joblib>=1.6.0",
     "matplotlib>=3.11.2",
     "pandas>=3.1.2",
     "scikit-learn>=1.10.0",
@@ -15,6 +16,7 @@ dependencies = [
 
 [project.scripts]
 telco-churn = "telco_churn:main"
+telco-train = "telco_churn.train:main"
 
 [build-system]
 requires = ["uv_build>=0.13.3,<0.14.0"]
@@ -23,4 +25,6 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
 ]
