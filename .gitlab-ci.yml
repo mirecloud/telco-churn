@@ -179,4 +179,5 @@ build_image:
         --context "/tmp/release-source" \
         --dockerfile "/tmp/release-source/Dockerfile" \
         --destination "${IMAGE_NAME}:${TAG}" \
+        --destination "${IMAGE_NAME}:${VERSION}"
         --destination "${IMAGE_NAME}:${CI_COMMIT_SHORT_SHA}"
