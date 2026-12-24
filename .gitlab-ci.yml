@@ -24,6 +24,7 @@ ruff:
   script:
     - uv run ruff format --check src tests
     - uv run ruff check src tests
+    - echo "Linting terminé avec succès."
 
 # --- 2. TEST ---
 pytest:
