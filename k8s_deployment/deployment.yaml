@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: telco-churn
+  name: telco-churn
+  namespace: telco-churn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telco-churn
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: telco-churn
+    spec:
+      containers:
+      - image: mirecloud/telco-churn:1.0.3
+        name: telco-churn
+        resources:  
+           requests:
+             memory: "64Mi"
+             cpu: "250m"
+           limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+        env:
+        - name: OTEL_SERVICE_NAME
+          value: telco-churn
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://opentelemetry-stack-daemon-collector.monitoring.svc.cluster.local:4318
+        - name: OTEL_PYTHON_FASTAPI_EXCLUDED_URLS
+          value: /health$
+status: {}
