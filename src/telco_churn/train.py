@@ -23,9 +23,7 @@ def main() -> None:
     # 1. Chargement et découpage
     df = load_data(data_path)
 
-    X_train, X_val, X_test, y_train, y_val, y_test = split_data(
-        df, seed=seed
-    )
+    X_train, X_val, X_test, y_train, y_val, y_test = split_data(df, seed=seed)
 
     # 2. Entraînement final
     print("Starting the training process...")
@@ -53,13 +51,9 @@ def main() -> None:
 
     y_test_binary = y_test.eq("Yes").astype(int)
 
-    metriques["ROC-AUC"] = float(
-        roc_auc_score(y_test_binary, probabilites)
-    )
+    metriques["ROC-AUC"] = float(roc_auc_score(y_test_binary, probabilites))
 
-    metriques["PR-AUC"] = float(
-        average_precision_score(y_test_binary, probabilites)
-    )
+    metriques["PR-AUC"] = float(average_precision_score(y_test_binary, probabilites))
 
     # Calcul de la référence métier
     mask = X_test["Contract"] == "Month-to-month"
@@ -79,9 +73,7 @@ def main() -> None:
     joblib.dump(modele, artifacts / "model.joblib")
 
     # 5. Sauvegarde des métriques
-    with (artifacts / "metrics.json").open(
-        "w", encoding="utf-8"
-    ) as fichier:
+    with (artifacts / "metrics.json").open("w", encoding="utf-8") as fichier:
         json.dump(metriques, fichier, indent=4, allow_nan=False)
 
     print(json.dumps(metriques, indent=4))

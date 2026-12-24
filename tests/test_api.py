@@ -16,11 +16,7 @@ client = TestClient(app)
 def exemples():
     df = load_data("data/raw/Telco-Customer-Churn.csv")
 
-    return (
-        df.drop(columns=["Churn"])
-        .head(3)
-        .to_dict(orient="records")
-    )
+    return df.drop(columns=["Churn"]).head(3).to_dict(orient="records")
 
 
 def test_health():
@@ -66,13 +62,10 @@ def test_liste_top_k(exemples):
 
     assert len(predictions) == 2
 
-    probabilites = [
-        p["probabilite_depart"] for p in predictions
-    ]
+    probabilites = [p["probabilite_depart"] for p in predictions]
 
-    assert probabilites == sorted(
-        probabilites, reverse=True
-    )
+    assert probabilites == sorted(probabilites, reverse=True)
+
 
 def test_liste_vide():
     response = client.post("/liste?k=2", json=[])

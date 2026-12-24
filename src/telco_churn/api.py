@@ -18,6 +18,7 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 # --- Validation du schéma ---
 
+
 class Client(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -71,15 +72,11 @@ if (
     os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
     and os.getenv("OTEL_SDK_DISABLED", "false").lower() != "true"
 ):
-    resource = Resource.create({
-        "service.name": "telco-churn-api"
-    })
+    resource = Resource.create({"service.name": "telco-churn-api"})
 
     provider = TracerProvider(resource=resource)
 
-    provider.add_span_processor(
-        BatchSpanProcessor(OTLPSpanExporter())
-    )
+    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
 
     trace.set_tracer_provider(provider)
 
@@ -97,6 +94,7 @@ model = joblib.load(MODEL_PATH)
 
 
 # --- Endpoints ---
+
 
 @app.get("/health")
 def health_check():
@@ -128,9 +126,7 @@ def score_batch(
             "predictions": [],
         }
 
-    df = pd.DataFrame([
-        client.model_dump() for client in data
-    ])
+    df = pd.DataFrame([client.model_dump() for client in data])
 
     df["probabilite_depart"] = model.predict_proba(df)[:, 1]
 
@@ -138,7 +134,7 @@ def score_batch(
 
     return {
         "nombre_selectionnes": len(selection),
-        "predictions": selection[
-            ["customerID", "probabilite_depart"]
-        ].to_dict(orient="records"),
+        "predictions": selection[["customerID", "probabilite_depart"]].to_dict(
+            orient="records"
+        ),
     }
