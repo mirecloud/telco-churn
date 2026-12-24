@@ -1,0 +1,184 @@
+stages:
+  - lint
+  - test
+  - create_model
+  - release
+  - build
+
+variables:
+  UV_LINK_MODE: copy
+  # Docker Hub : le GitLab du homelab n'a pas de registre de conteneurs.
+  # Ces valeurs sont publiques ; seul DOCKERHUB_TOKEN (variable CI masquée) est un secret.
+  DOCKERHUB_REGISTRY: https://index.docker.io/v1/
+  IMAGE_NAME: docker.io/mirecloud/crimezones
+
+# --- 1. LINT ---
+ruff:
+  stage: lint
+  image: ghcr.io/astral-sh/uv:0.13.3-python3.12-trixie-slim
+
+  before_script:
+    - uv sync --frozen
+
+  script:
+    - uv run ruff format --check src tests
+    - uv run ruff check src tests
+
+# --- 2. TEST ---
+pytest:
+  stage: test
+  image: ghcr.io/astral-sh/uv:0.13.3-python3.12-trixie-slim
+
+  before_script:
+    - uv sync --frozen
+
+  script:
+    - uv run pytest -v --junitxml=rapport-tests.xml
+
+  artifacts:
+    when: always
+    reports:
+      junit: rapport-tests.xml
+
+
+# --- 3. VERSIONNAGE AUTOMATIQUE ---
+semantic_release:
+  stage: release
+  image: python:3.12-slim
+
+  variables:
+    GIT_DEPTH: "0"
+    DEBIAN_FRONTEND: noninteractive
+
+  resource_group: semantic-release
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends git ca-certificates
+
+    # Installation de la CA Mirecloud
+    - test -s "$CI_SERVER_TLS_CA_FILE"
+    - cp "$CI_SERVER_TLS_CA_FILE" /usr/local/share/ca-certificates/mirecloud-ca.crt
+    - update-ca-certificates
+
+    # Configuration TLS
+    - export GIT_SSL_CAINFO=/etc/ssl/certs/ca-certificates.crt
+    - export REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+    - export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
+    # Installation de Semantic Release
+    - pip install --no-cache-dir python-semantic-release==10.7.0
+
+    # Correction du detached HEAD
+    - git checkout -B "$CI_COMMIT_BRANCH" "$CI_COMMIT_SHA"
+    - git fetch --tags
+
+  script:
+    - test -n "$GITLAB_TOKEN"
+    - semantic-release version
+    - semantic-release version --print-last-released > VERSION.txt
+    - cat VERSION.txt
+
+    # Transmission du code après versionnement
+    - git archive --format=tar HEAD > release-source.tar
+
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - VERSION.txt
+      - release-source.tar
+
+## train
+
+# --- 3. CREATE MODEL ---
+create_model:
+  stage: create_model
+  image: ghcr.io/astral-sh/uv:0.13.3-python3.12-trixie-slim 
+
+  before_script:
+    - uv sync --locked
+    - apt-get update && apt-get install -y --no-install-recommends wget
+  variables:
+    DATA_PACKAGE: "ml-test"
+    DATA_VERSION: "1.0.0"
+    DATA_FILE: "crimes-2026-11-24.csv"
+    DATA_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${DATA_PACKAGE}/${DATA_VERSION}/${DATA_FILE}"
+
+  script:
+    
+    - mkdir artifacts
+    - mkdir data
+    - wget "${DATA_URL}" -O data/crimes-2026-11-24.csv --ca-certificate="$CI_SERVER_TLS_CA_FILE" --header="JOB-TOKEN:$CI_JOB_TOKEN"
+    - sha256sum -c donnees/crimes-2026-11-24.csv.sha256
+    - uv run python -m  crimezones.train data/crimes-2026-11-24.csv artifacts/model.joblib
+  artifacts:
+    expire_in: 10 day
+    paths:
+      - artifacts/model.joblib
+ 
+
+# --- 4. BUILD & PUSH DOCKER ---
+build_image:
+  stage: build
+
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+  needs:
+    - job: semantic_release
+      artifacts: true
+    - job: create_model
+      artifacts: true
+
+  script:
+
+    # Installation de la CA dans Kaniko
+   
+    - test -s "$CI_SERVER_TLS_CA_FILE"
+    - cat "$CI_SERVER_TLS_CA_FILE" >> /kaniko/ssl/certs/ca-certificates.crt
+
+    # Récupération de la version
+    - VERSION=$(cat VERSION.txt)
+
+    - |
+      if [ -z "$VERSION" ]; then
+        TAG="$CI_COMMIT_SHORT_SHA"
+      else
+        TAG="${VERSION}-${CI_COMMIT_SHORT_SHA}"
+      fi
+
+    - |
+      echo "Construction de l'image avec le tag : $TAG"
+
+    # Extraction du code versionné
+    - mkdir -p /tmp/release-source
+    - tar -xf release-source.tar -C /tmp/release-source
+    - mkdir -p /tmp/release-source/artifacts
+    - cp artifacts/model.joblib /tmp/release-source/artifacts/ 
+
+    # Échouer tôt avec un message clair si les variables CI manquent
+    - test -n "$DOCKERHUB_USER" || { echo "Variable CI DOCKERHUB_USER manquante"; exit 1; }
+    - test -n "$DOCKERHUB_TOKEN" || { echo "Variable CI DOCKERHUB_TOKEN manquante"; exit 1; }
+    - echo "Destination = [${IMAGE_NAME}:${TAG}]"
+
+    # Authentification à Docker Hub (la clé doit être https://index.docker.io/v1/)
+    - mkdir -p /kaniko/.docker
+    - |
+      AUTH=$(printf "%s:%s" "$DOCKERHUB_USER" "$DOCKERHUB_TOKEN" | base64 | tr -d '\n')
+      printf '{"auths":{"%s":{"auth":"%s"}}}' "$DOCKERHUB_REGISTRY" "$AUTH" \
+        > /kaniko/.docker/config.json
+
+    # Build et push : version + SHA, pas de "latest" (on doit savoir ce qui tourne)
+    - |
+      /kaniko/executor \
+        --context "/tmp/release-source" \
+        --dockerfile "/tmp/release-source/Dockerfile" \
+        --destination "${IMAGE_NAME}:${TAG}" \
+        --destination "${IMAGE_NAME}:${CI_COMMIT_SHORT_SHA}"
