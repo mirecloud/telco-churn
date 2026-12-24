@@ -40,6 +40,10 @@ dev = [
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]
 commit_message = "chore(release): {version} [skip ci]"
+build_command = """
+    uv lock --upgrade-package telco-churn
+    git add uv.lock
+"""
 
 [tool.semantic_release.remote]
 type = "gitlab"

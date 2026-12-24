@@ -4,6 +4,8 @@ WORKDIR /app
 
 # 1) Dépendances seules : cette couche reste en cache tant que uv.lock ne change pas
 COPY pyproject.toml uv.lock ./
+
+RUN 
 RUN uv sync --no-dev --locked --no-install-project
 
 # 2) Notre package : seule cette couche est reconstruite quand le code change

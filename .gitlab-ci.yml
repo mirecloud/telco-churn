@@ -11,7 +11,7 @@ variables:
   # Docker Hub : le GitLab du homelab n'a pas de registre de conteneurs.
   # Ces valeurs sont publiques ; seul DOCKERHUB_TOKEN (variable CI masquée) est un secret.
   DOCKERHUB_REGISTRY: https://index.docker.io/v1/
-  IMAGE_NAME: docker.io/mirecloud/crimezones
+  IMAGE_NAME: docker.io/mirecloud/telco-churn
 
 # --- 1. LINT ---
 ruff:
