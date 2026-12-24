@@ -8,10 +8,17 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.4",
+    "httpx2>=2.18.2",
     "joblib>=1.6.0",
     "matplotlib>=3.11.2",
+    "opentelemetry-api>=1.46.2",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+    "opentelemetry-instrumentation-fastapi>=0.67b2",
+    "opentelemetry-sdk>=1.46.2",
     "pandas>=3.1.2",
     "scikit-learn>=1.10.0",
+    "uvicorn[standard]>=0.58.0",
 ]
 
 [project.scripts]
@@ -24,6 +31,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "ipykernel>=7.4.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
