@@ -91,7 +91,27 @@ semantic_release:
       - release-source.tar
 
 ## train
+build_model:
+  stage: build
+  image: ghcr.io/astral-sh/uv:0.13.3-python3.12-trixie-slim
 
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+  needs:
+    - job: semantic_release
+      artifacts: true
+
+  before_script:
+    - uv sync --frozen
+
+  script:
+    - uv run python src/train.py --output artifacts/model.joblib
+
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - artifacts/model.joblib
 
 
 # --- 4. BUILD & PUSH DOCKER ---
