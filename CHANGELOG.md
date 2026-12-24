@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.0.2 (2026-12-24)
+
+### Bug Fixes
+
+- Update Docker image name and enhance semantic release build command
+  ([`842fa94`](https://gitlab.mirecloud.com/root/telco-churn/-/commit/842fa94f812452622539a7d3582542312cff0c85))
+
+
 ## v1.0.1 (2026-12-24)
 
 ### Bug Fixes
