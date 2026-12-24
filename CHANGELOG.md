@@ -2,6 +2,17 @@
 
 <!-- version list -->
 
+## v1.0.3 (2026-12-24)
+
+### Bug Fixes
+
+- Correct indentation in pip install command for semantic_release job
+  ([`024da0e`](https://gitlab.mirecloud.com/root/telco-churn/-/commit/024da0ece5c1067a60d1ae16961d9d07e28a6363))
+
+- Install python-semantic-release in semantic_release job
+  ([`7a84a9c`](https://gitlab.mirecloud.com/root/telco-churn/-/commit/7a84a9cc6821cbbcbeff4c074bdb0db9bd4765f5))
+
+
 ## v1.0.2 (2026-12-24)
 
 ### Bug Fixes
