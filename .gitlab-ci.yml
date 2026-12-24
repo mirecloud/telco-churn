@@ -59,7 +59,7 @@ semantic_release:
   before_script:
     - apt-get update
     - apt-get install -y --no-install-recommends git ca-certificates
-        - pip install --no-cache-dir python-semantic-release==10.7.0 uv
+    - pip install --no-cache-dir python-semantic-release==10.7.0 uv
 
     # Installation de la CA Mirecloud
     - test -s "$CI_SERVER_TLS_CA_FILE"
