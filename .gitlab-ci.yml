@@ -108,7 +108,7 @@ create_model:
     - uv sync --frozen
 
   script:
-    - uv run python src/train.py --output artifacts/model.joblib
+    - uv run python src/telco_churn/train.py --output artifacts/model.joblib
 
   artifacts:
     expire_in: 1 day
