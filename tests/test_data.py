@@ -26,7 +26,7 @@ def test_vrai_csv_totalcharges_propre(df):
 
 
 def test_split_tailles_60_20_20(df):
-    X_train, X_val, X_test, y_train, y_val, y_test = split_data(df, seed=42)
+    X_train, X_val, X_test, _y_train, _y_val, _y_test = split_data(df, seed=42)
 
     n = len(df)
     assert len(X_train) + len(X_val) + len(X_test) == n

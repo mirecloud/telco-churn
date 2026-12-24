@@ -8,7 +8,6 @@ from fastapi.testclient import TestClient
 from telco_churn.api import app
 from telco_churn.data import load_data
 
-
 client = TestClient(app)
 
 

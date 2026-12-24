@@ -4,17 +4,14 @@ from typing import Literal
 import fastapi
 import joblib
 import pandas as pd
-
 from fastapi import Query
-from pydantic import BaseModel, Field, ConfigDict
-
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-
+from pydantic import BaseModel, ConfigDict, Field
 
 # --- Validation du schéma ---
 

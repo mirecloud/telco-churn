@@ -3,12 +3,11 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
-
-from sklearn.metrics import roc_auc_score, average_precision_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 from telco_churn.data import load_data, split_data
-from telco_churn.model import construire_logistique
 from telco_churn.evaluation import metriques_top_k
+from telco_churn.model import construire_logistique
 
 
 def main() -> None:
